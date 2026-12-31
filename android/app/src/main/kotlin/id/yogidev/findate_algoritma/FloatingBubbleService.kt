@@ -146,13 +146,22 @@ class FloatingBubbleService : Service() {
             }
             content.addView(row)
         }
-        content.addView(TextView(this).apply {
+        val actions = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
+        actions.addView(TextView(this).apply {
             text = "Tutup panel"
             textSize = 11f; gravity = Gravity.CENTER
             setTextColor(Color.WHITE); background = bg(Color.rgb(111, 76, 180), dp(9).toFloat())
-            setPadding(0, dp(8), 0, dp(8))
+            setPadding(0, dp(10), 0, dp(10))
             setOnClickListener { removePanel() }
-        })
+        }, LinearLayout.LayoutParams(0, dp(38), 1f).apply { marginEnd = dp(5) })
+        actions.addView(TextView(this).apply {
+            text = "Matikan bubble"
+            textSize = 11f; gravity = Gravity.CENTER
+            setTextColor(Color.WHITE); background = bg(Color.rgb(111, 76, 180), dp(9).toFloat())
+            setPadding(0, dp(10), 0, dp(10))
+            setOnClickListener { stopSelf() }
+        }, LinearLayout.LayoutParams(0, dp(38), 1f).apply { marginStart = dp(5) })
+        content.addView(actions)
         candidateText.text = candidateSummary()
         val width = resources.displayMetrics.widthPixels
         val height = resources.displayMetrics.heightPixels
