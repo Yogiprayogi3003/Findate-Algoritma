@@ -35,7 +35,7 @@ class _DashboardState extends State<Dashboard> {
   static const overlayChannel = MethodChannel('id.yogidev.findate_algoritma/overlay');
   static const storageKey='findate-algoritma-v1';
   Future<void> startFloating() async {
-    try { await overlayChannel.invokeMethod('startFloating'); }
+    try { final status = await overlayChannel.invokeMethod<String>('startFloating'); if (status == 'permission_required' && mounted) { ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Aktifkan izin Tampil di atas aplikasi lain, lalu kembali dan tekan Aktifkan lagi.'))); } }
     on PlatformException catch (e) { if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(e.message ?? 'Tidak dapat menjalankan floating bubble'))); }
   }
   List<Entry> history=[]; bool loading=true;
