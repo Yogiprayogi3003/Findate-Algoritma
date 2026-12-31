@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:file_picker/file_picker.dart';
+import 'package:flutter/services.dart';
 
 void main() => runApp(const FindateApp());
 
@@ -31,7 +32,12 @@ class FindateApp extends StatelessWidget {
 }
 class Dashboard extends StatefulWidget { const Dashboard({super.key}); @override State<Dashboard> createState()=>_DashboardState(); }
 class _DashboardState extends State<Dashboard> {
+  static const overlayChannel = MethodChannel('id.yogidev.findate_algoritma/overlay');
   static const storageKey='findate-algoritma-v1';
+  Future<void> startFloating() async {
+    try { await overlayChannel.invokeMethod('startFloating'); }
+    on PlatformException catch (e) { if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(e.message ?? 'Tidak dapat menjalankan floating bubble'))); }
+  }
   List<Entry> history=[]; bool loading=true;
   @override void initState(){super.initState();load();}
   Future<void> load() async {
@@ -62,9 +68,10 @@ class _DashboardState extends State<Dashboard> {
   @override Widget build(BuildContext context){
     final c=counts;
     return Scaffold(
-      appBar:AppBar(title:const Text('Findate Algoritma',style:TextStyle(fontWeight:FontWeight.bold)),actions:[IconButton(onPressed:exportData,icon:const Icon(Icons.ios_share)),IconButton(onPressed:importData,icon:const Icon(Icons.file_open))]),
+      appBar:AppBar(title:const Text('Findate Algoritma',style:TextStyle(fontWeight:FontWeight.bold)),actions:[IconButton(tooltip:'Aktifkan floating bubble',onPressed:startFloating,icon:const Icon(Icons.bubble_chart)),IconButton(onPressed:exportData,icon:const Icon(Icons.ios_share)),IconButton(onPressed:importData,icon:const Icon(Icons.file_open))]),
       body:loading?const Center(child:CircularProgressIndicator()):ListView(padding:const EdgeInsets.all(14),children:[
         Center(child:Image.asset('assets/findate_logo.png',height:145,fit:BoxFit.contain)),
+        Card(color:const Color(0xff321b50),child:ListTile(leading:const Icon(Icons.bubble_chart,color:Color(0xffd8baff)),title:const Text('Floating lintas aplikasi',style:TextStyle(fontWeight:FontWeight.bold)),subtitle:const Text('Tampilkan bubble di atas game Findate'),trailing:FilledButton(onPressed:startFloating,child:const Text('Aktifkan')))),
         Card(color:const Color(0xff25143d),child:Padding(padding:const EdgeInsets.all(14),child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
           const Text('Catat hasil terbaru',style:TextStyle(fontSize:18,fontWeight:FontWeight.bold)),
           const SizedBox(height:8),const Text('Ketuk makanan yang muncul pada permainan Findate. Hasil langsung tersimpan.'),
